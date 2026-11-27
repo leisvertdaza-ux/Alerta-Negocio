@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta Negocio · Centro de Monitoreo y Prevención</title>
+<meta name="description" content="Alerta Negocio: tecnología con sentido para proteger tu emprendimiento. Monitoreo de lluvias e inundaciones para pequeños negocios de La Libertad, Perú.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M32 10 L54 50 H10 Z' fill='%23EAB308'/%3E%3Crect x='29' y='24' width='6' height='14' rx='2' fill='%230F172A'/%3E%3Ccircle cx='32' cy='44' r='3.2' fill='%230F172A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0F172A; --slate:#1E293B; --slate2:#273449; --line:#334155;
+  --card:#F8FAFC; --ink:#0F172A; --muted:#64748B; --text-d:#E2E8F0; --muted-d:#94A3B8;
+  --rain:#0284C7; --rain-l:#38BDF8;
+  --low:#22C55E; --mid:#EAB308; --high:#EF4444;
+  --lvl:var(--low);
+  --radius:14px;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Consolas","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--navy);color:var(--text-d);line-height:1.5;min-height:100vh}
+body[data-level="1"]{--lvl:var(--mid)} body[data-level="2"]{--lvl:var(--high)}
+button{font:inherit;cursor:pointer}
+a{color:var(--rain-l)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+
+/* ---------- Header ---------- */
+header.top{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:18px;height:66px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand-ico{width:40px;height:40px;border-radius:10px;background:var(--slate);display:grid;place-items:center;border:1px solid var(--line)}
+.brand b{display:block;font-size:1.08rem;letter-spacing:.06em}
+.brand small{display:block;color:var(--muted-d);font-size:.72rem;margin-top:-3px}
+nav.menu{display:flex;gap:4px;margin-left:auto}
+nav.menu a{color:var(--muted-d);text-decoration:none;font-size:.88rem;padding:8px 12px;border-radius:8px;transition:.2s}
+nav.menu a:hover,nav.menu a.on{color:#fff;background:var(--slate)}
+.top-status{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted-d);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:var(--slate);border:1px solid var(--line);font-weight:600;color:#fff}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--lvl);box-shadow:0 0 10px var(--lvl)}
+.burger{display:none;background:none;border:1px solid var(--line);color:#fff;border-radius:8px;width:40px;height:38px;margin-left:auto}
+
+/* ---------- Level banner ---------- */
+.banner{border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--lvl) 22%,transparent),transparent 70%);transition:background .4s}
+.banner-in{display:flex;align-items:center;gap:16px;padding:14px 0;flex-wrap:wrap}
+.banner .lvl-tag{font-weight:800;letter-spacing:.08em;color:var(--navy);background:var(--lvl);padding:6px 14px;border-radius:8px;font-size:.85rem}
+.banner p{flex:1;min-width:240px;color:#fff}
+.banner p small{display:block;color:var(--muted-d)}
+.btn{border:1px solid var(--line);background:var(--slate);color:#fff;padding:9px 15px;border-radius:10px;font-size:.88rem;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+.btn:hover{background:var(--slate2);border-color:#475569}
+.btn.pri{background:var(--rain);border-color:var(--rain)}
+.btn.pri:hover{background:#0369A1}
+.btn.muted{background:var(--high);border-color:var(--high)}
+body[data-level="2"] .banner{animation:bannerPulse 1.2s infinite}
+@keyframes bannerPulse{50%{background:linear-gradient(90deg,color-mix(in srgb,var(--high) 40%,transparent),transparent 80%)}}
+
+/* ---------- Sections ---------- */
+section{padding:44px 0;scroll-margin-top:70px}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sec-h h2{font-size:1.55rem;color:#fff;letter-spacing:-.01em}
+.sec-h p{color:var(--muted-d);max-width:640px;font-size:.95rem}
+.eyebrow{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rain-l);font-weight:700;margin-bottom:4px}
+.panel{background:var(--slate);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h3{font-size:1rem;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.light{background:var(--card);color:var(--ink);border:1px solid #E2E8F0}
+.light h3{color:var(--ink)}
+
+/* ---------- Device simulator ---------- */
+.sim-grid{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:24px;align-items:start}
+.device-stage{background:radial-gradient(circle at 50% 30%,#1f2b40,#0b1222 75%);border:1px solid var(--line);border-radius:var(--radius);padding:30px 20px 26px;display:flex;justify-content:center;position:relative;overflow:hidden}
+.device-stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px)}
+.wall-mount{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:120px;height:10px;background:#cbd5e1;border-radius:4px 4px 0 0;opacity:.25}
+.device{position:relative;width:300px;max-width:100%}
+/* beacon */
+.beacon{width:64px;margin:0 auto -4px;position:relative;z-index:2}
+.beacon-dome{height:44px;border-radius:32px 32px 6px 6px;background:radial-gradient(circle at 40% 30%,#ff9b9b,#b91c1c 55%,#7f1d1d);border:2px solid #5b1010;opacity:.55;transition:.2s;position:relative;overflow:hidden}
+.beacon-dome::after{content:"";position:absolute;left:8px;top:6px;width:14px;height:22px;border-radius:50%;background:rgba(255,255,255,.35)}
+.beacon-base{height:12px;background:#2d2d2d;border-radius:3px;margin:0 -6px;box-shadow:inset 0 -3px 0 #111}
+.device.siren .beacon-dome{animation:siren .5s steps(1) infinite}
+@keyframes siren{0%{opacity:1;box-shadow:0 0 40px 14px rgba(239,68,68,.9),0 0 120px 40px rgba(239,68,68,.35)}50%{opacity:.5;box-shadow:none}}
+/* MDF body */
+.box{position:relative;padding:22px 22px 20px;border-radius:6px;
+  background:
+   repeating-linear-gradient(88deg,rgba(120,70,30,.10) 0 2px,transparent 2px 7px),
+   repeating-linear-gradient(92deg,rgba(255,255,255,.05) 0 1px,transparent 1px 11px),
+   linear-gradient(160deg,#d9a877,#c48a55 45%,#b47a46);
+  box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 0 0 3px rgba(90,50,20,.35),inset 0 -8px 18px rgba(80,40,10,.25)}
+/* finger joints */
+.box::before,.box::after{content:"";position:absolute;top:10px;bottom:10px;width:6px;
+  background:repeating-linear-gradient(180deg,#a56a38 0 14px,transparent 14px 28px)}
+.box::before{left:-3px}.box::after{right:-3px}
+.engrave{text-align:center;font-weight:900;letter-spacing:.14em;font-size:.95rem;color:rgba(70,35,10,.55);text-shadow:0 1px 0 rgba(255,220,180,.35);margin-bottom:12px}
+.lcd-frame{background:#1b1b1b;border-radius:6px;padding:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,230,200,.4)}
+.lcd{height:96px;border-radius:3px;font-family:var(--mono);font-size:15px;line-height:1.35;padding:9px 10px;letter-spacing:.04em;white-space:pre;overflow:hidden;
+  background:linear-gradient(180deg,#7fd3ff,#40a9e0);color:#0b2540;text-shadow:0 0 1px rgba(11,37,64,.4);box-shadow:inset 0 0 18px rgba(0,40,80,.35);transition:background .3s}
+.lcd.off{background:#16324a;color:#16324a}
+.device[data-level="1"] .lcd{background:linear-gradient(180deg,#ffe58a,#f2c230);color:#3d2c00}
+.device[data-level="2"] .lcd{background:linear-gradient(180deg,#ff9d9d,#ef5454);color:#3b0000}
+.lcd .blink{animation:blk 1s steps(1) infinite}@keyframes blk{50%{opacity:0}}
+.leds{display:flex;justify-content:space-around;margin:18px 6px 6px}
+.led-w{text-align:center}
+.led{width:30px;height:30px;border-radius:50%;margin:0 auto 4px;border:3px solid #6b4423;transition:.25s;position:relative}
+.led::after{content:"";position:absolute;left:5px;top:4px;width:8px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}
+.led.g{background:#14532d}.led.y{background:#5b4a06}.led.r{background:#5f1414}
+.led.g.on{background:var(--low);box-shadow:0 0 14px 4px rgba(34,197,94,.8),0 0 40px 10px rgba(34,197,94,.35)}
+.led.y.on{background:#facc15;box-shadow:0 0 14px 4px rgba(234,179,8,.85),0 0 40px 10px rgba(234,179,8,.35)}
+.led.r.on{background:#f87171;box-shadow:0 0 14px 4px rgba(239,68,68,.9),0 0 44px 12px rgba(239,68,68,.4);animation:ledr .6s infinite alternate}
+@keyframes ledr{to{filter:brightness(1.35)}}
+.led-w span{font-size:.62rem;font-weight:800;letter-spacing:.1em;color:rgba(70,35,10,.7)}
+.keys{display:flex;justify-content:space-around;margin:14px 0 16px}
+.key{width:46px;height:38px;border-radius:6px;border:none;background:linear-gradient(180deg,#3a3a3a,#1e1e1e);color:#e5e5e5;font-weight:800;font-size:.8rem;
+  box-shadow:0 4px 0 #0c0c0c,0 6px 8px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .06s,box-shadow .06s}
+.key:active,.key.press{transform:translateY(3px);box-shadow:0 1px 0 #0c0c0c,inset 0 1px 0 rgba(255,255,255,.1)}
+.key:focus-visible{outline:2px solid var(--rain-l);outline-offset:3px}
+.key small{font-size:.58rem;letter-spacing:.05em}
+.grill{height:58px;border-radius:6px;background-image:radial-gradient(circle,#3b230e 2.4px,transparent 2.8px);background-size:11px 11px;background-position:center;opacity:.85;position:relative}
+.device.sound .grill{animation:vib .12s infinite}
+@keyframes vib{50%{transform:translateX(.6px)}}
+.sound-waves{position:absolute;right:-34px;bottom:30px;display:flex;gap:3px;opacity:0;transition:.2s}
+.device.sound .sound-waves{opacity:1}
+.sound-waves i{display:block;width:4px;border-radius:2px;background:var(--lvl);animation:wave .6s infinite ease-in-out}
+.sound-waves i:nth-child(1){height:10px}.sound-waves i:nth-child(2){height:18px;animation-delay:.1s}.sound-waves i:nth-child(3){height:12px;animation-delay:.2s}
+@keyframes wave{50%{transform:scaleY(.4)}}
+.device-legend{position:absolute;top:14px;left:16px;font-size:.72rem;color:var(--muted-d);font-family:var(--mono)}
+
+/* Control side */
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lvl-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lvl-btn{border:2px solid var(--line);background:var(--navy);color:#fff;border-radius:12px;padding:12px 8px;text-align:center;font-weight:700;font-size:.86rem;transition:.15s}
+.lvl-btn i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px}
+.lvl-btn[data-l="0"] i{background:var(--low)}.lvl-btn[data-l="1"] i{background:var(--mid)}.lvl-btn[data-l="2"] i{background:var(--high)}
+.lvl-btn.on[data-l="0"]{border-color:var(--low);background:rgba(34,197,94,.12)}
+.lvl-btn.on[data-l="1"]{border-color:var(--mid);background:rgba(234,179,8,.12)}
+.lvl-btn.on[data-l="2"]{border-color:var(--high);background:rgba(239,68,68,.14)}
+.lvl-btn small{display:block;font-weight:500;color:var(--muted-d);font-size:.72rem}
+label.f{display:block;font-size:.8rem;color:var(--muted-d);margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:var(--rain)}
+.range-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted-d)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.88rem}
+.switch:last-child{border-bottom:none}
+.tg{appearance:none;width:42px;height:24px;border-radius:99px;background:#475569;position:relative;cursor:pointer;transition:.2s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.tg:checked{background:var(--rain)}.tg:checked::after{left:21px}
+.help-keys{font-size:.8rem;color:var(--muted-d);display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin-top:6px}
+.help-keys kbd{font-family:var(--mono);background:var(--navy);border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:#fff;font-size:.75rem;text-align:center}
+
+/* ---------- Dashboard ---------- */
+.dash-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+select,input[type=text],input[type=tel],input[type=number]{font:inherit;background:var(--navy);color:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.9rem}
+select:focus,input:focus{outline:2px solid var(--rain);outline-offset:1px}
+.zone-chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--slate);color:var(--muted-d);border-radius:99px;padding:6px 13px;font-size:.82rem;font-weight:600}
+.chip.on{background:var(--rain);color:#fff;border-color:var(--rain)}
+.live{margin-left:auto;font-size:.8rem;color:var(--muted-d);display:flex;align-items:center;gap:8px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--low);animation:blk 1.6s infinite}
+.kpis{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{border-radius:var(--radius);padding:16px;background:var(--card);color:var(--ink);position:relative;overflow:hidden}
+.kpi .k-l{font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.kpi .k-v{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .k-v small{font-size:.9rem;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .k-s{font-size:.78rem;color:var(--muted);margin-top:2px}
+.kpi .bar{height:6px;border-radius:3px;background:#E2E8F0;margin-top:10px;overflow:hidden}
+.kpi .bar b{display:block;height:100%;background:var(--rain);border-radius:3px;transition:width .6s}
+.kpi.risk{background:var(--lvl);color:var(--navy);transition:background .4s}
+.kpi.risk .k-l,.kpi.risk .k-s{color:rgba(15,23,42,.75)}
+.kpi.risk .k-v{font-size:2.1rem}
+.kpi.risk::after{content:"";position:absolute;right:-20px;bottom:-30px;width:110px;height:110px;border-radius:50%;border:16px solid rgba(15,23,42,.1)}
+.trend{font-size:.75rem;font-weight:700}
+.trend.up{color:#DC2626}.trend.down{color:#16A34A}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.chart-box{position:relative;height:230px}
+canvas{display:block;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.fc{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:4px}
+.fc-c{text-align:center;padding:10px 4px;border-radius:10px;background:#EEF2F7}
+.fc-c b{display:block;font-size:.78rem;color:var(--muted)}
+.fc-c .ico{font-size:1.3rem;margin:4px 0}
+.fc-c em{font-style:normal;font-weight:800;font-size:.9rem}
+.fc-c .rb{height:4px;border-radius:2px;margin:6px 6px 0}
+.zone-map{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zm{border-radius:10px;padding:10px 12px;background:var(--navy);border:1px solid var(--line);cursor:pointer;transition:.15s;text-align:left;color:#fff}
+.zm:hover{border-color:var(--rain)}
+.zm.on{outline:2px solid var(--rain)}
+.zm b{display:block;font-size:.82rem}
+.zm span{font-size:.72rem;color:var(--muted-d)}
+.zm i{float:right;width:10px;height:10px;border-radius:50%;margin-top:4px}
+
+/* ---------- Protocols ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--slate);color:#fff;border-radius:10px;padding:9px 16px;font-weight:700;font-size:.88rem;display:flex;align-items:center;gap:8px}
+.tab i{width:11px;height:11px;border-radius:50%}
+.tab.on{background:#fff;color:var(--navy);border-color:#fff}
+.proto{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.proto-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.proto-head .big{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.6rem;flex:none}
+.proto-head h3{margin:0;font-size:1.15rem}
+.proto-head p{color:var(--muted);font-size:.88rem}
+.check{list-style:none}
+.check li{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;border-bottom:1px solid #E2E8F0;cursor:pointer;user-select:none}
+.check li:last-child{border-bottom:none}
+.check .cb{width:22px;height:22px;border-radius:6px;border:2px solid #CBD5E1;flex:none;display:grid;place-items:center;margin-top:1px;transition:.15s;color:#fff;font-size:.8rem;font-weight:900}
+.check li.done .cb{background:var(--rain);border-color:var(--rain)}
+.check li.done .t{text-decoration:line-through;color:var(--muted)}
+.check .t b{display:block;font-size:.92rem}
+.check .t span{font-size:.8rem;color:var(--muted)}
+.progress{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted);margin:6px 0 4px}
+.progress div{flex:1;height:8px;background:#E2E8F0;border-radius:4px;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--rain);transition:width .3s}
+.contacts{display:grid;gap:10px}
+.contact{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--navy);border:1px solid var(--line);text-decoration:none;color:#fff}
+.contact:hover{border-color:var(--rain)}
+.contact .n{font-size:1.35rem;font-weight:800;font-family:var(--mono);min-width:58px;color:var(--rain-l)}
+.contact b{display:block;font-size:.88rem}
+.contact span{font-size:.75rem;color:var(--muted-d)}
+.zones-protect{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.zp{background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:14px}
+.zp .e{font-size:1.5rem}
+.zp b{display:block;font-size:.9rem;margin:6px 0 2px;color:#fff}
+.zp span{font-size:.8rem;color:var(--muted-d)}
+
+/* ---------- Log & config ---------- */
+.lc-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.log{max-height:340px;overflow:auto;font-size:.85rem}
+.log table{width:100%;border-collapse:collapse}
+.log th{position:sticky;top:0;background:var(--slate);text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-d);padding:8px 6px;border-bottom:1px solid var(--line)}
+.log td{padding:9px 6px;border-bottom:1px solid #26344a;vertical-align:top}
+.log td:first-child{font-family:var(--mono);color:var(--muted-d);white-space:nowrap;font-size:.8rem}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:800;color:var(--navy)}
+.empty{color:var(--muted-d);text-align:center;padding:26px 0;font-size:.88rem}
+.cfg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfg-row input,.cfg-row select{width:100%}
+.thr{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted-d)}
+.thr input{width:80px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:#fff;color:var(--navy);padding:12px 18px;border-radius:12px;font-weight:600;font-size:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.4);transition:transform .3s;z-index:100;display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast i{width:12px;height:12px;border-radius:50%;background:var(--lvl);flex:none}
+
+/* ---------- Project ---------- */
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.stat{font-size:2.6rem;font-weight:900;color:var(--rain);letter-spacing:-.03em;line-height:1}
+.stat small{font-size:1rem;color:var(--muted);font-weight:700}
+.donut{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut span{width:70px;height:70px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:var(--ink)}
+.survey{display:grid;gap:14px}
+.sv{display:flex;align-items:center;gap:14px}
+.sv p{font-size:.88rem;color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.step{background:var(--slate);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;counter-increment:s}
+.step::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);color:var(--rain-l);font-weight:800;font-size:.8rem}
+.step b{display:block;color:#fff;font-size:.92rem;margin:4px 0}
+.step span{font-size:.8rem;color:var(--muted-d)}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.85rem}
+.specs dt{color:var(--muted)}
+.specs dd{font-weight:700;color:var(--ink)}
+.team{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.team span{background:#E0F2FE;color:#075985;border-radius:99px;padding:5px 12px;font-size:.82rem;font-weight:600}
+footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted-d);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .kpi.risk{grid-column:span 3}
+  .steps{grid-template-columns:repeat(3,1fr)}
+  .zones-protect{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:960px){
+  .sim-grid,.dash-grid,.proto,.lc-grid{grid-template-columns:1fr}
+  .proj-grid{grid-template-columns:1fr 1fr}
+  nav.menu{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;background:var(--navy);border-bottom:1px solid var(--line);padding:10px 20px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+  .top-status .clock{display:none}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .ctrl-grid,.proj-grid,.cfg-row{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi.risk{grid-column:span 2}
+  .fc{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:1fr 1fr}
+  .zones-protect{grid-template-columns:1fr}
+  .brand small{display:none}
+  .top-status .pill span.txt{display:none}
+  section{padding:32px 0}
+  .sound-waves{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
+</style>
+</head>
+<body data-level="0">
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#inicio" aria-label="Alerta Negocio, inicio">
+      <span class="brand-ico">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5 22 20H2L12 2.5Z" fill="#EAB308"/><rect x="11" y="8.5" width="2" height="6" rx="1" fill="#0F172A"/><circle cx="12" cy="17" r="1.2" fill="#0F172A"/></svg>
+      </span>
+      <span><b>ALERTA NEGOCIO</b><small>Tecnología con sentido para proteger tu emprendimiento</small></span>
+    </a>
+    <nav class="menu" id="menu">
+      <a href="#dispositivo">Dispositivo</a>
+      <a href="#monitoreo">Monitoreo</a>
+      <a href="#protocolos">Protocolos</a>
+      <a href="#bitacora">Bitácora y ajustes</a>
+      <a href="#proyecto">El proyecto</a>
+    </nav>
+    <div class="top-status">
+      <span class="clock" id="clock">--:--:--</span>
+      <span class="pill"><span class="dot"></span><span class="txt" id="pillTxt">Nivel bajo</span></span>
+    </div>
+    <button class="burger" id="burger" aria-label="Abrir menú">☰</button>
+  </div>
+</header>
+
+<div class="banner" id="inicio">
+  <div class="wrap banner-in">
+    <span class="lvl-tag" id="bTag">NIVEL BAJO</span>
+    <p><strong id="bTitle">Condiciones normales</strong><small id="bText">Mantente informado y revisa las condiciones del entorno.</small></p>
+    <button class="btn" id="bMute" type="button">🔊 Sonido activo</button>
+    <a class="btn pri" href="#protocolos">Ver qué hacer</a>
+  </div>
+</div>
+
+<main>
+<!-- ================= DISPOSITIVO ================= -->
+<section id="dispositivo">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><div class="eyebrow">Gemelo digital en vivo</div><h2>Tu dispositivo Alerta Negocio</h2></div>
+      <p>Réplica del equipo de pared: carcasa de MDF cortada a láser, baliza superior, pantalla LCD, tres luces de riesgo, cuatro botones y parlante. Presiona sus botones o usa el panel de prueba.</p>
+    </div>
+    <div class="sim-grid">
+      <div class="device-stage">
+        <span class="device-legend" id="devId">AN-TRU-001 · 200×250 mm</span>
+        <div class="device" id="device" data-level="0">
+          <div class="beacon"><div class="beacon-dome"></div><div class="beacon-base"></div></div>
+          <div class="box">
+            <div class="engrave">ALERTA NEGOCIO</div>
+            <div class="lcd-frame"><div class="lcd" id="lcd" role="status" aria-live="polite"></div></div>
+            <div class="leds">
+              <div class="led-w"><div class="led g" id="ledG"></div><span>BAJO</span></div>
+              <div class="led-w"><div class="led y" id="ledY"></div><span>MEDIO</span></div>
+              <div class="led-w"><div class="led r" id="ledR"></div><span>ALTO</span></div>
+            </div>
+            <div class="keys">
+              <button class="key" data-k="prev" aria-label="Botón anterior">&lt;</button>
+              <button class="key" data-k="ok" aria-label="Botón OK">OK</button>
+              <button class="key" data-k="next" aria-label="Botón siguiente">&gt;</button>
+              <button class="key" data-k="menu" aria-label="Botón menú"><small>MENU</small></button>
+            </div>
+            <div class="grill" aria-label="Parlante"></div>
+            <div class="sound-waves"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="wall-mount"></div>
+      </div>
+
+      <div class="ctrl-grid">
+        <div class="panel" style="grid-column:1/-1">
+          <h3>🧪 Panel de prueba</h3>
+          <div class="lvl-btns" id="lvlBtns">
+            <button class="lvl-btn" data-l="0"><i></i>Bajo<small>Mantenerse informado</small></button>
+            <button class="lvl-btn" data-l="1"><i></i>Medio<small>Proteger mercadería</small></button>
+            <button class="lvl-btn" data-l="2"><i></i>Alto<small>Emergencia inminente</small></button>
+          </div>
+          <label class="f" for="rain">Simular intensidad de lluvia: <strong id="rainVal" style="color:#fff">0 mm/h</strong></label>
+          <input type="range" id="rain" min="0" max="40" step="0.5" value="0">
+          <div class="range-row"><span>Sin lluvia</span><span>Moderada</span><span>Torrencial</span></div>
+        </div>
+        <div class="panel">
+          <h3>⚙️ Modo y sonido</h3>
+          <div class="switch"><span>Modo automático<br><small style="color:var(--muted-d)">El nivel sigue los datos de la zona</small></span><input type="checkbox" class="tg" id="auto" checked></div>
+          <div class="switch"><span>Sonido del parlante</span><input type="checkbox" class="tg" id="snd" checked></div>
+          <div class="switch"><span>Sirena en nivel alto</span><input type="checkbox" class="tg" id="sirenOn" checked></div>
+          <label class="f" for="vol">Volumen</label>
+          <input type="range" id="vol" min="0" max="100" value="60">
+        </div>
+        <div class="panel">
+          <h3>⌨️ Botones físicos</h3>
+          <div class="help-keys">
+            <kbd>&lt;</kbd><span>Pantalla anterior / bajar nivel en menú</span>
+            <kbd>&gt;</kbd><span>Pantalla siguiente / subir nivel en menú</span>
+            <kbd>OK</kbd><span>Confirmar · silenciar la alarma</span>
+            <kbd>MENU</kbd><span>Entrar/salir del modo prueba de nivel</span>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted-d);margin-top:10px">También con el teclado: ← → Enter M</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MONITOREO ================= -->
+<section id="monitoreo" style="background:#0b1324">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><div class="eyebrow">La Libertad · Perú</div><h2>Monitoreo climático por zona comercial</h2></div>
+      <p>Lecturas simuladas cada 3 segundos para demostración. En la versión funcional se conectarán a sensores del dispositivo y a avisos oficiales.</p>
+    </div>
+    <div class="dash-top">
+      <select id="zoneSel" aria-label="Zona comercial"></select>
+      <div class="zone-chips" id="zoneChips"></div>
+      <div class="live"><i></i><span id="lastUpd">Actualizando…</span></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi risk">
+        <div class="k-l">Nivel de riesgo actual</div>
+        <div class="k-v" id="kRisk">BAJO</div>
+        <div class="k-s" id="kRiskS">Condiciones normales</div>
+      </div>
+      <div class="kpi"><div class="k-l">Lluvia</div><div class="k-v"><span id="kRain">0</span><small>mm/h</small></div><div class="k-s"><span class="trend" id="kRainT">—</span> última hora</div><div class="bar"><b id="kRainB" style="width:0"></b></div></div>
+      <div class="kpi"><div class="k-l">Agua en la calle</div><div class="k-v"><span id="kWater">0</span><small>cm</small></div><div class="k-s">Umbral de ingreso: <span id="kDoor">15</span> cm</div><div class="bar"><b id="kWaterB" style="width:0"></b></div></div>
+      <div class="kpi"><div class="k-l">Humedad</div><div class="k-v"><span id="kHum">0</span><small>%</small></div><div class="k-s">Temperatura <span id="kTemp">0</span> °C</div><div class="bar"><b id="kHumB" style="width:0"></b></div></div>
+      <div class="kpi"><div class="k-l">Prob. de lluvia 6 h</div><div class="k-v"><span id="kProb">0</span><small>%</small></div><div class="k-s" id="kProbS">Pronóstico estable</div><div class="bar"><b id="kProbB" style="width:0"></b></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="panel light">
+        <h3>📈 Intensidad de lluvia y nivel de agua · últimos 3 minutos</h3>
+        <div class="chart-box"><canvas id="chart" aria-label="Gráfico de lluvia y nivel de agua"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--rain)"></i>Lluvia (mm/h)</span>
+          <span><i style="background:#7C3AED"></i>Agua en la calle (cm)</span>
+          <span><i style="background:var(--mid)"></i>Umbral medio</span>
+          <span><i style="background:var(--high)"></i>Umbral alto</span>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="panel light">
+          <h3>🌧️ Pronóstico próximas 6 horas</h3>
+          <div class="fc" id="fc"></div>
+        </div>
+        <div class="panel">
+          <h3>🗺️ Estado por zona</h3>
+          <div class="zone-map" id="zoneMap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROTOCOLOS ================= -->
+<section id="protocolos">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><div class="eyebrow">Acción rápida</div><h2>Protocolos según el nivel</h2></div>
+      <p>Lo mismo que muestra la pantalla del dispositivo, en versión ampliada. Marca cada acción al cumplirla: el avance queda guardado en este equipo.</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" data-p="0"><i style="background:var(--low)"></i>Nivel bajo</button>
+      <button class="tab" data-p="1"><i style="background:var(--mid)"></i>Nivel medio</button>
+      <button class="tab" data-p="2"><i style="background:var(--high)"></i>Nivel alto</button>
+    </div>
+    <div class="proto">
+      <div class="panel light">
+        <div class="proto-head"><div class="big" id="pIco"></div><div><h3 id="pTitle"></h3><p id="pSub"></p></div></div>
+        <div class="progress"><span id="pCount">0/0</span><div><b id="pBar"></b></div><button class="btn" id="pReset" style="padding:5px 10px;font-size:.75rem;color:var(--ink);background:#fff;border-color:#CBD5E1">Reiniciar</button></div>
+        <ul class="check" id="pList"></ul>
+      </div>
+      <div class="panel">
+        <h3>📞 Números de emergencia · Perú</h3>
+        <div class="contacts">
+          <a class="contact" href="tel:116"><span class="n">116</span><div><b>Bomberos</b><span>Inundaciones, rescates, cortocircuitos</span></div></a>
+          <a class="contact" href="tel:105"><span class="n">105</span><div><b>Policía Nacional</b><span>Emergencias y seguridad</span></div></a>
+          <a class="contact" href="tel:115"><span class="n">115</span><div><b>Defensa Civil</b><span>Desastres y evacuación</span></div></a>
+          <a class="contact" href="tel:106"><span class="n">106</span><div><b>SAMU</b><span>Atención médica de urgencia</span></div></a>
+          <a class="contact" id="ownContact" href="#bitacora"><span class="n">☎</span><div><b id="ownName">Contacto del negocio</b><span id="ownTel">Configúralo en Ajustes</span></div></a>
+        </div>
+      </div>
+    </div>
+    <div class="zones-protect">
+      <div class="zp"><div class="e">📦</div><b>Mercadería</b><span>Elevar a 40 cm o más del piso, sobre parihuelas o repisas altas.</span></div>
+      <div class="zp"><div class="e">🔌</div><b>Equipos eléctricos</b><span>Desconectar refrigeradoras, balanzas y POS si el agua se acerca.</span></div>
+      <div class="zp"><div class="e">📄</div><b>Documentos</b><span>RUC, boletas y facturas en bolsas herméticas o en la nube.</span></div>
+      <div class="zp"><div class="e">🚪</div><b>Ingreso</b><span>Sacos de arena o barrera en la puerta; despejar canaletas.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BITÁCORA Y AJUSTES ================= -->
+<section id="bitacora" style="background:#0b1324">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><div class="eyebrow">Registro y configuración</div><h2>Bitácora de alertas y ajustes</h2></div>
+      <p>Cada cambio de nivel queda registrado con fecha, hora y zona. Los ajustes se guardan en este navegador.</p>
+    </div>
+    <div class="lc-grid">
+      <div class="panel">
+        <h3 style="justify-content:space-between">🗒️ Bitácora <span style="display:flex;gap:8px"><button class="btn" id="logCsv" style="padding:5px 10px;font-size:.75rem">Descargar CSV</button><button class="btn" id="logClear" style="padding:5px 10px;font-size:.75rem">Limpiar</button></span></h3>
+        <div class="log"><table><thead><tr><th>Fecha y hora</th><th>Nivel</th><th>Zona</th><th>Origen</th></tr></thead><tbody id="logBody"></tbody></table><div class="empty" id="logEmpty">Aún no hay eventos registrados.</div></div>
+      </div>
+      <div class="panel">
+        <h3>🏪 Datos del negocio</h3>
+        <div class="cfg-row">
+          <div><label class="f" for="cName">Nombre del negocio</label><input type="text" id="cName" placeholder="Ej. Bodega Doña Rosa"></div>
+          <div><label class="f" for="cZone">Zona</label><select id="cZone"></select></div>
+          <div><label class="f" for="cContact">Contacto de emergencia</label><input type="text" id="cContact" placeholder="Nombre"></div>
+          <div><label class="f" for="cTel">Teléfono</label><input type="tel" id="cTel" placeholder="9XX XXX XXX"></div>
+        </div>
+        <h3 style="margin-top:18px">📏 Umbrales de alerta (lluvia)</h3>
+        <div class="thr"><span style="color:var(--mid)">●</span> Medio desde <input type="number" id="tMid" min="1" max="60" step="0.5"> mm/h</div>
+        <div class="thr" style="margin-top:8px"><span style="color:var(--high)">●</span> Alto desde <input type="number" id="tHigh" min="2" max="80" step="0.5"> mm/h</div>
+        <div class="thr" style="margin-top:8px">🚪 Agua alto desde <input type="number" id="tDoor" min="2" max="60"> cm</div>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <button class="btn pri" id="cSave">Guardar ajustes</button>
+          <button class="btn" id="cTest">Probar sonido</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROYECTO ================= -->
+<section id="proyecto">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><div class="eyebrow">Investigación e Innovación Tecnológica</div><h2>Del problema al prototipo</h2></div>
+      <p>Las lluvias intensas e inundaciones dañan mercadería, equipos, mobiliario y espacios de atención de los pequeños negocios de La Libertad. Alerta Negocio comunica el nivel de riesgo de forma clara y fácil de reconocer.</p>
+    </div>
+    <div class="proj-grid">
+      <div class="panel light">
+        <h3>👥 Investigación de usuarios</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px">Encuesta cuantitativa a <b style="color:var(--ink)">12 emprendedores</b>.</p>
+        <div class="survey">
+          <div class="sv"><div class="donut" data-v="12"><span>12/12</span></div><p>consideran <b>muy importante</b> recibir información preventiva.</p></div>
+          <div class="sv"><div class="donut" data-v="12"><span>12/12</span></div><p>indican que una herramienta de alerta <b>sería útil</b>.</p></div>
+          <div class="sv"><div class="donut" data-v="5" data-c="#EAB308"><span>5/12</span></div><p>se sienten <b>poco preparados</b> para afrontar estas situaciones.</p></div>
+        </div>
+      </div>
+      <div class="panel light">
+        <h3>🪵 Carcasa · corte láser</h3>
+        <dl class="specs">
+          <dt>Material</dt><dd>MDF texturizado 3 mm</dd>
+          <dt>Piezas</dt><dd>6 paneles con encastre</dd>
+          <dt>Máquina</dt><dd>Láser CO₂</dd>
+          <dt>Corte</dt><dd>35 % · 23 mm/s</dd>
+          <dt>Grabado</dt><dd>37 % · 250 mm/s</dd>
+          <dt>Medidas</dt><dd>200 × 250 mm</dd>
+        </dl>
+        <h3 style="margin-top:18px">🖨️ Soporte de pared · impresión 3D</h3>
+        <dl class="specs">
+          <dt>Material</dt><dd>PLA genérico</dd>
+          <dt>Capa / relleno</dt><dd>0,10 mm · 20 %</dd>
+          <dt>Tiempo</dt><dd>2 h 26 min · 14 g</dd>
+        </dl>
+      </div>
+      <div class="panel light">
+        <h3>🎯 Tres niveles, una respuesta clara</h3>
+        <div style="display:grid;gap:10px;font-size:.86rem">
+          <div style="border-left:5px solid var(--low);padding-left:10px"><b>Bajo · verde</b><br><span style="color:var(--muted)">Mantenerse informado y revisar el entorno.</span></div>
+          <div style="border-left:5px solid var(--mid);padding-left:10px"><b>Medio · amarillo</b><br><span style="color:var(--muted)">Prepararse: proteger productos, equipos y documentos.</span></div>
+          <div style="border-left:5px solid var(--high);padding-left:10px"><b>Alto · rojo</b><br><span style="color:var(--muted)">Actuar con precaución y seguir indicaciones oficiales.</span></div>
+        </div>
+        <h3 style="margin-top:18px">Equipo</h3>
+        <div class="team"><span>Urcia Mostacero, Tania Elizabeth</span><span>Villa Rodríguez, Betsy July</span><span>Valdez Marín, Jimena Belén</span></div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:10px">Docente: Sánchez Arana, María Alicia</p>
+      </div>
+    </div>
+    <div class="steps" style="margin-top:16px">
+      <div class="step"><b>Bocetos</b><span>Distribución de pantalla, luces, botones, parlante y baliza.</span></div>
+      <div class="step"><b>Modelado</b><span>Tinkercad y MakerCase; aberturas en Inkscape.</span></div>
+      <div class="step"><b>Corte láser</b><span>Seis paneles de MDF con uniones tipo encastre.</span></div>
+      <div class="step"><b>Ensamblaje</b><span>Alineación, firmeza y espacio para componentes.</span></div>
+      <div class="step"><b>Siguiente paso</b><span>Sensores, integración electrónica y pruebas con usuarios.</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><b style="color:#fff">Alerta Negocio</b> · Tecnología con sentido para proteger tu emprendimiento · Trujillo, La Libertad</span>
+    <span>Datos climáticos simulados con fines demostrativos. Ante una emergencia real sigue las indicaciones de INDECI y SENAMHI.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><i></i><span id="toastTxt"></span></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const LS = 'alertaNegocio.v1';
+
+/* ---------------- Datos base ---------------- */
+const LEVELS = [
+  {name:'BAJO',  title:'Condiciones normales', text:'Mantente informado y revisa las condiciones del entorno.', color:'#22C55E', ico:'🟢', lcd:['NIVEL: BAJO','Condiciones','normales'],
+   recs:['Revise el clima','Canaletas libres','Todo en orden']},
+  {name:'MEDIO', title:'Alerta preventiva', text:'Prepárate: protege mercadería, equipos y documentos importantes.', color:'#EAB308', ico:'🟡', lcd:['NIVEL: MEDIO','Alerta','preventiva'],
+   recs:['Eleve mercaderia','Proteja equipos','Guarde documentos']},
+  {name:'ALTO',  title:'Emergencia inminente', text:'Actúa con precaución y sigue los protocolos oficiales de emergencia.', color:'#EF4444', ico:'🔴', lcd:['!! NIVEL: ALTO !','EMERGENCIA','Siga protocolos'],
+   recs:['Corte la energia','Ponga a salvo','a las personas','Llame al 116']},
+];
+const ZONES = [
+  {id:'centro',  name:'Centro Histórico de Trujillo', short:'Centro Histórico', base:2,  water:1, drain:.8},
+  {id:'porvenir',name:'El Porvenir',                  short:'El Porvenir',      base:6,  water:3, drain:.5},
+  {id:'larco',   name:'Víctor Larco Herrera',         short:'Víctor Larco',     base:1,  water:0, drain:.9},
+  {id:'esperanza',name:'La Esperanza',                short:'La Esperanza',     base:9,  water:5, drain:.45},
+  {id:'florencia',name:'Florencia de Mora',           short:'Florencia de Mora',base:4,  water:2, drain:.55},
+  {id:'huanchaco',name:'Huanchaco',                   short:'Huanchaco',        base:1.5,water:0.5,drain:.85},
+];
+const PROTOCOLS = [
+  [['Revisar el pronóstico del día','SENAMHI o este panel, al abrir y al cerrar el negocio.'],
+   ['Limpiar canaletas y desagües','Hojas y basura bloquean la salida del agua.'],
+   ['Verificar techo y ventanas','Busca filtraciones o planchas sueltas.'],
+   ['Tener a mano el kit de emergencia','Linterna, radio, botiquín, bolsas y sacos.'],
+   ['Respaldo digital de documentos','Fotos de RUC, facturas y contratos en la nube.']],
+  [['Elevar la mercadería','Productos a 40 cm o más del piso, primero lo más valioso.'],
+   ['Cubrir equipos con plástico','Refrigeradoras, balanzas, POS y computadoras.'],
+   ['Guardar documentos en bolsas herméticas','Boletas, facturas, registros y efectivo.'],
+   ['Colocar barrera en la puerta','Sacos de arena o tablas selladas.'],
+   ['Avisar al personal y vecinos','Coordinar quién cierra y quién vigila.'],
+   ['Cargar celulares y linterna','Por si se corta la energía.']],
+  [['Cortar la energía eléctrica','Baja la llave general si el agua ingresa al local.'],
+   ['Poner a salvo a las personas','Clientes y trabajadores primero; la mercadería después.'],
+   ['Evacuar a una zona alta','Sigue la ruta de evacuación de Defensa Civil.'],
+   ['No cruzar calles inundadas','15 cm de corriente pueden derribar a una persona.'],
+   ['Llamar a emergencias','Bomberos 116 · Defensa Civil 115.'],
+   ['Seguir indicaciones oficiales','INDECI, municipalidad y SENAMHI.']],
+];
+
+/* ---------------- Estado ---------------- */
+const saved = JSON.parse(localStorage.getItem(LS) || '{}');
+const S = {
+  level: -1,
+  zone: saved.zone || 'centro',
+  auto: true,
+  manualRain: null,
+  muted: false, acked: false,
+  vol: saved.vol ?? 60, sound: saved.sound ?? true, siren: saved.siren ?? true,
+  thMid: saved.thMid ?? 6, thHigh: saved.thHigh ?? 15, thDoor: saved.thDoor ?? 15,
+  biz: saved.biz || '', contact: saved.contact || '', tel: saved.tel || '',
+  checks: saved.checks || {},
+  log: saved.log || [],
+  lcdPage: 0, menu: false, menuLevel: 0,
+  proto: 0,
+};
+const persist = () => localStorage.setItem(LS, JSON.stringify({
+  zone:S.zone, vol:S.vol, sound:S.sound, siren:S.siren, thMid:S.thMid, thHigh:S.thHigh, thDoor:S.thDoor,
+  biz:S.biz, contact:S.contact, tel:S.tel, checks:S.checks, log:S.log.slice(0,200)}));
+
+/* Simulación climática por zona (con memoria) */
+const W = {};
+ZONES.forEach(z => { W[z.id] = {rain:z.base*0.4, water:z.water, hum:72+Math.random()*8, temp:22+Math.random()*3, hist:[], trend:0}; });
+
+/* ---------------- Audio (Web Audio API) ---------------- */
+const Audio = (() => {
+  let ctx = null, master = null, timer = null, mode = -1;
+  const ensure = () => {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination); }
+    if (ctx.state === 'suspended') ctx.resume();
+    master.gain.value = (S.vol/100) * 0.5;
+    return ctx;
+  };
+  const tone = (f, dur, type='sine', when=0, gain=1, f2=null) => {
+    if (!ensure()) return;
+    const t = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.linearRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t+.02);
+    g.gain.setValueAtTime(gain, t+dur-.04); g.gain.linearRampToValueAtTime(0, t+dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.02);
+  };
+  const click = () => tone(1800, .035, 'square', 0, .25);
+  const beepMid = () => { tone(880,.18,'sine',0,.7); tone(660,.22,'sine',.24,.6); };
+  const siren = () => { for (let i=0;i<3;i++){ tone(650,.38,'sawtooth',i*.8,.45,1250); tone(1250,.38,'sawtooth',i*.8+.4,.45,650);} };
+  const stop = () => { clearInterval(timer); timer = null; mode = -1; device.classList.remove('sound'); };
+  const play = (lvl) => {
+    stop();
+    if (S.muted || !S.sound || lvl === 0) return;
+    if (lvl === 2 && !S.siren) return;
+    mode = lvl;
+    const run = () => { if (lvl===1) beepMid(); else siren(); device.classList.add('sound');
+      setTimeout(()=>{ if(mode===lvl && lvl===1) device.classList.remove('sound'); }, 600); };
+    run(); timer = setInterval(run, lvl===1 ? 5000 : 2600);
+  };
+  return {ensure, play, stop, click, beepMid, siren, setVol(){ if(master) master.gain.value=(S.vol/100)*.5; }};
+})();
+document.addEventListener('pointerdown', () => Audio.ensure(), {once:true});
+document.addEventListener('keydown', () => Audio.ensure(), {once:true});
+
+/* ---------------- Referencias DOM ---------------- */
+const device = $('#device'), lcd = $('#lcd');
+const leds = [$('#ledG'), $('#ledY'), $('#ledR')];
+
+/* ---------------- Nivel ---------------- */
+function levelFrom(w){
+  if (w.rain >= S.thHigh || w.water >= S.thDoor) return 2;
+  if (w.rain >= S.thMid  || w.water >= S.thDoor*0.5) return 1;
+  return 0;
+}
+function setLevel(l, origin){
+  if (l === S.level) return;
+  const prev = S.level; S.level = l; S.acked = false; S.lcdPage = 0;
+  const L = LEVELS[l];
+  document.body.dataset.level = l; device.dataset.level = l;
+  leds.forEach((e,i)=>e.classList.toggle('on', i===l));
+  device.classList.toggle('siren', l===2 && S.siren);
+  $('#pillTxt').textContent = 'Nivel ' + L.name.toLowerCase();
+  $('#bTag').textContent = 'NIVEL ' + L.name; $('#bTitle').textContent = L.title; $('#bText').textContent = L.text;
+  $('#kRisk').textContent = L.name; $('#kRiskS').textContent = L.title;
+  $$('.lvl-btn').forEach(b=>b.classList.toggle('on', +b.dataset.l===l));
+  setProto(l);
+  renderLCD();
+  Audio.play(l);
+  updateMuteBtn();
+  if (prev !== -1) {
+    addLog(l, origin);
+    toast(`Nivel ${L.name.toLowerCase()} · ${L.title}`);
+    if (l===2 && 'vibrate' in navigator) navigator.vibrate([300,150,300]);
+  }
+  document.title = (l===2?'🔴 ':l===1?'🟡 ':'') + 'Alerta Negocio · Centro de Monitoreo';
+}
+
+/* ---------------- LCD 16x4 ---------------- */
+const pad = s => (s + ' '.repeat(16)).slice(0,16);
+function lcdPages(){
+  const L = LEVELS[S.level], w = W[S.zone], z = ZONES.find(z=>z.id===S.zone);
+  const pages = [L.lcd.concat([S.acked ? 'Alarma silenciada' : (S.level ? 'OK = silenciar' : 'Sin novedades')])];
+  L.recs.forEach((r,i)=>pages.push(['RECOMENDACION '+(i+1)+'/'+L.recs.length, r, '', '< >  navegar']));
+  pages.push(['CLIMA '+z.short.slice(0,10).toUpperCase(), 'Lluvia '+w.rain.toFixed(1)+'mm/h', 'Agua   '+w.water.toFixed(0)+' cm', 'Humedad '+Math.round(w.hum)+'%']);
+  pages.push(['ALERTA NEGOCIO', (S.biz||'Mi negocio').slice(0,16), 'Bomberos: 116', 'D. Civil: 115']);
+  return pages;
+}
+function renderLCD(){
+  if (S.level < 0) return;
+  let lines;
+  if (S.menu) {
+    lines = ['MENU DE PRUEBA', '< Nivel: '+LEVELS[S.menuLevel].name+' >', '', 'OK si  MENU sale'];
+  } else {
+    const p = lcdPages(); S.lcdPage = (S.lcdPage + p.length) % p.length; lines = p[S.lcdPage];
+  }
+  lcd.innerHTML = lines.map((t,i)=>{
+    const s = pad(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    return (S.level===2 && !S.menu && i===0 && S.lcdPage===0) ? '<span class="blink">'+s+'</span>' : s;
+  }).join('\n');
+}
+
+/* Botones físicos */
+function press(k){
+  Audio.ensure(); Audio.click();
+  const b = $(`.key[data-k="${k}"]`); b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),120);
+  if (k==='menu') { S.menu = !S.menu; S.menuLevel = S.level; }
+  else if (S.menu) {
+    if (k==='prev') S.menuLevel = (S.menuLevel+2)%3;
+    if (k==='next') S.menuLevel = (S.menuLevel+1)%3;
+    if (k==='ok') { S.menu = false; manual(S.menuLevel, 'Botón del dispositivo'); return; }
+  } else {
+    if (k==='prev') S.lcdPage--;
+    if (k==='next') S.lcdPage++;
+    if (k==='ok') { if (S.level>0 && !S.acked) { S.acked = true; Audio.stop(); device.classList.remove('siren'); toast('Alarma silenciada desde el dispositivo'); } S.lcdPage = 0; }
+  }
+  renderLCD();
+}
+$$('.key').forEach(b=>b.addEventListener('click',()=>press(b.dataset.k)));
+document.addEventListener('keydown', e=>{
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const m = {ArrowLeft:'prev',ArrowRight:'next',Enter:'ok',m:'menu',M:'menu'}[e.key];
+  if (m && !(e.key==='Enter' && e.target.tagName==='BUTTON')) { e.preventDefault(); press(m); }
+});
+
+/* Panel de prueba */
+function manual(l, origin){
+  S.auto = false; $('#auto').checked = false;
+  S.manualRain = null;
+  setLevel(l, origin || 'Panel de prueba');
+}
+$$('.lvl-btn').forEach(b=>b.addEventListener('click',()=>{ Audio.ensure(); manual(+b.dataset.l); }));
+$('#rain').addEventListener('input', e=>{
+  const v = +e.target.value; $('#rainVal').textContent = v + ' mm/h';
+  S.manualRain = v; S.auto = true; $('#auto').checked = true;
+  const w = W[S.zone]; w.rain = v; w.water = Math.max(w.water, v*0.9 - 2);
+  setLevel(levelFrom(w), 'Simulación de lluvia'); paintDash();
+});
+$('#auto').addEventListener('change', e=>{ S.auto = e.target.checked; if (S.auto) { setLevel(levelFrom(W[S.zone]), 'Modo automático'); } });
+$('#snd').checked = S.sound; $('#sirenOn').checked = S.siren; $('#vol').value = S.vol;
+$('#snd').addEventListener('change', e=>{ S.sound = e.target.checked; persist(); S.sound && !S.acked ? Audio.play(S.level) : Audio.stop(); updateMuteBtn(); });
+$('#sirenOn').addEventListener('change', e=>{ S.siren = e.target.checked; persist(); device.classList.toggle('siren', S.level===2 && S.siren && !S.acked); if(!S.acked) Audio.play(S.level); });
+$('#vol').addEventListener('input', e=>{ S.vol = +e.target.value; Audio.setVol(); persist(); });
+
+function updateMuteBtn(){
+  const b = $('#bMute'); const silent = S.muted || !S.sound;
+  b.textContent = silent ? '🔇 Silenciado' : '🔊 Sonido activo';
+  b.classList.toggle('muted', silent && S.level>0);
+}
+$('#bMute').addEventListener('click', ()=>{
+  Audio.ensure(); S.muted = !S.muted;
+  if (S.muted) Audio.stop(); else { S.acked = false; Audio.play(S.level); }
+  updateMuteBtn();
+});
+
+/* ---------------- Simulación climática ---------------- */
+function stepWeather(){
+  const hour = new Date().getHours();
+  ZONES.forEach(z=>{
+    const w = W[z.id];
+    if (z.id===S.zone && S.manualRain !== null) { w.rain = S.manualRain; }
+    else {
+      w.trend += (Math.random()-.5)*0.8; w.trend *= .9;
+      const target = z.base * (hour>=14 && hour<=20 ? 1.3 : 1);
+      w.rain = Math.max(0, w.rain + w.trend + (target - w.rain)*0.06 + (Math.random()-.5)*1.2);
+    }
+    // el agua sube con lluvia y baja según drenaje
+    w.water = Math.max(0, w.water + w.rain*0.08 - z.drain*1.1 + (Math.random()-.5)*.3);
+    w.water = Math.min(w.water, 60);
+    w.hum = Math.min(99, Math.max(55, w.hum + (w.rain>3?.6:-.4) + (Math.random()-.5)));
+    w.temp = Math.min(30, Math.max(17, w.temp + (w.rain>3?-.08:.05) + (Math.random()-.5)*.1));
+    w.hist.push({r:w.rain, a:w.water}); if (w.hist.length>60) w.hist.shift();
+  });
+  if (S.auto) setLevel(levelFrom(W[S.zone]), 'Sensores (automático)');
+  paintDash();
+  if (!S.menu && S.lcdPage !== 0) renderLCD();
+  $('#lastUpd').textContent = 'En vivo · ' + new Date().toLocaleTimeString('es-PE');
+}
+
+/* ---------------- Dashboard ---------------- */
+const zoneSel = $('#zoneSel'), cZone = $('#cZone');
+ZONES.forEach(z=>{ zoneSel.add(new Option(z.name, z.id)); cZone.add(new Option(z.name, z.id)); });
+$('#zoneChips').innerHTML = ZONES.slice(0,4).map(z=>`<button class="chip" data-z="${z.id}">${z.short}</button>`).join('');
+function setZone(id){
+  S.zone = id; S.manualRain = null; zoneSel.value = id; cZone.value = id;
+  $$('.chip').forEach(c=>c.classList.toggle('on', c.dataset.z===id));
+  $('#rain').value = W[id].rain.toFixed(1); $('#rainVal').textContent = W[id].rain.toFixed(1)+' mm/h';
+  persist(); if (S.auto) setLevel(levelFrom(W[id]), 'Cambio de zona'); paintDash(); renderLCD();
+}
+zoneSel.addEventListener('change', e=>setZone(e.target.value));
+$('#zoneChips').addEventListener('click', e=>{ const c = e.target.closest('.chip'); if (c) setZone(c.dataset.z); });
+$('#zoneMap').addEventListener('click', e=>{ const c = e.target.closest('.zm'); if (c) setZone(c.dataset.z); });
+
+function paintDash(){
+  const w = W[S.zone];
+  const prev = w.hist.length>20 ? w.hist[w.hist.length-21].r : w.rain;
+  const d = w.rain - prev;
+  $('#kRain').textContent = w.rain.toFixed(1);
+  const t = $('#kRainT'); t.textContent = (d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(1); t.className = 'trend ' + (d>=0.05?'up':d<=-0.05?'down':'');
+  $('#kRainB').style.width = Math.min(100, w.rain/ (S.thHigh*1.6) *100)+'%';
+  $('#kWater').textContent = w.water.toFixed(0); $('#kDoor').textContent = S.thDoor;
+  $('#kWaterB').style.width = Math.min(100, w.water/(S.thDoor*1.4)*100)+'%';
+  $('#kHum').textContent = Math.round(w.hum); $('#kTemp').textContent = w.temp.toFixed(1); $('#kHumB').style.width = w.hum+'%';
+  const prob = Math.round(Math.min(98, 8 + w.rain*4.2 + (w.hum-60)*0.6));
+  $('#kProb').textContent = prob; $('#kProbB').style.width = prob+'%';
+  $('#kProbS').textContent = prob>70 ? 'Lluvias persistentes' : prob>40 ? 'Lluvias probables' : 'Pronóstico estable';
+  [$('#kRainB'),$('#kWaterB')].forEach(b=>{ const p=parseFloat(b.style.width); b.style.background = p>75?'#EF4444':p>45?'#EAB308':'#0284C7'; });
+  drawChart(w); paintForecast(w); paintZoneMap();
+}
+function paintZoneMap(){
+  $('#zoneMap').innerHTML = ZONES.map(z=>{ const l = levelFrom(W[z.id]);
+    return `<button class="zm ${z.id===S.zone?'on':''}" data-z="${z.id}"><i style="background:${LEVELS[l].color};box-shadow:0 0 8px ${LEVELS[l].color}"></i><b>${z.short}</b><span>${W[z.id].rain.toFixed(1)} mm/h · ${LEVELS[l].name.toLowerCase()}</span></button>`; }).join('');
+}
+function paintForecast(w){
+  const now = new Date(); let r = w.rain; const seed = ZONES.findIndex(z=>z.id===S.zone)+1;
+  $('#fc').innerHTML = Array.from({length:6},(_,i)=>{
+    r = Math.max(0, r + Math.sin((now.getHours()+i)*0.9+seed)*1.8 + w.trend*1.5);
+    const l = r>=S.thHigh?2:r>=S.thMid?1:0; const h = (now.getHours()+i+1)%24;
+    const ico = r<0.5?'⛅':r<S.thMid?'🌦️':r<S.thHigh?'🌧️':'⛈️';
+    return `<div class="fc-c"><b>${String(h).padStart(2,'0')}:00</b><div class="ico">${ico}</div><em>${r.toFixed(1)}</em><div style="font-size:.68rem;color:var(--muted)">mm/h</div><div class="rb" style="background:${LEVELS[l].color}"></div></div>`;
+  }).join('');
+}
+
+/* Canvas chart */
+const cv = $('#chart'), cx = cv.getContext('2d');
+function drawChart(w){
+  const dpr = window.devicePixelRatio||1, W_ = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W_*dpr || cv.height !== H*dpr){ cv.width = W_*dpr; cv.height = H*dpr; }
+  cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W_,H);
+  const p = {l:36,r:36,t:10,b:22}, iw = W_-p.l-p.r, ih = H-p.t-p.b;
+  const maxR = Math.max(S.thHigh*1.5, ...w.hist.map(h=>h.r))*1.05, maxA = Math.max(S.thDoor*1.5, ...w.hist.map(h=>h.a))*1.05;
+  cx.font = '11px Segoe UI, system-ui, sans-serif'; cx.fillStyle = '#64748B'; cx.strokeStyle = '#E2E8F0'; cx.lineWidth = 1;
+  for (let i=0;i<=4;i++){ const y = p.t+ih*i/4; cx.beginPath(); cx.moveTo(p.l,y); cx.lineTo(W_-p.r,y); cx.stroke();
+    cx.textAlign='right'; cx.fillText((maxR*(1-i/4)).toFixed(0), p.l-6, y+4);
+    cx.textAlign='left'; cx.fillStyle='#7C3AED'; cx.fillText((maxA*(1-i/4)).toFixed(0), W_-p.r+6, y+4); cx.fillStyle='#64748B'; }
+  cx.textAlign='center'; ['-3 min','-2 min','-1 min','ahora'].forEach((t,i)=>cx.fillText(t, p.l+iw*i/3, H-5));
+  const th = (v,c)=>{ const y = p.t+ih*(1-v/maxR); cx.setLineDash([5,4]); cx.strokeStyle=c; cx.beginPath(); cx.moveTo(p.l,y); cx.lineTo(W_-p.r,y); cx.stroke(); cx.setLineDash([]); };
+  th(S.thMid,'#EAB308'); th(S.thHigh,'#EF4444');
+  const n = 60, X = i => p.l + iw*(i + n - w.hist.length)/(n-1);
+  if (w.hist.length<2) return;
+  // área lluvia
+  const g = cx.createLinearGradient(0,p.t,0,p.t+ih); g.addColorStop(0,'rgba(2,132,199,.35)'); g.addColorStop(1,'rgba(2,132,199,0)');
+  cx.beginPath(); w.hist.forEach((h,i)=>{ const x=X(i), y=p.t+ih*(1-h.r/maxR); i?cx.lineTo(x,y):cx.moveTo(x,y); });
+  cx.lineTo(X(w.hist.length-1),p.t+ih); cx.lineTo(X(0),p.t+ih); cx.closePath(); cx.fillStyle=g; cx.fill();
+  const line = (key,max,c,wd)=>{ cx.beginPath(); w.hist.forEach((h,i)=>{ const x=X(i), y=p.t+ih*(1-h[key]/max); i?cx.lineTo(x,y):cx.moveTo(x,y); }); cx.strokeStyle=c; cx.lineWidth=wd; cx.lineJoin='round'; cx.stroke(); };
+  line('r',maxR,'#0284C7',2.5); line('a',maxA,'#7C3AED',2);
+  const last = w.hist[w.hist.length-1], lx = X(w.hist.length-1), ly = p.t+ih*(1-last.r/maxR);
+  cx.beginPath(); cx.arc(lx,ly,4.5,0,7); cx.fillStyle='#0284C7'; cx.fill(); cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke();
+}
+window.addEventListener('resize', ()=>drawChart(W[S.zone]));
+
+/* ---------------- Protocolos ---------------- */
+function setProto(l){
+  S.proto = l; const L = LEVELS[l];
+  $$('.tab').forEach(t=>t.classList.toggle('on', +t.dataset.p===l));
+  $('#pIco').textContent = ['☂️','📦','🚨'][l]; $('#pIco').style.background = L.color+'33';
+  $('#pTitle').textContent = 'Nivel ' + L.name.toLowerCase() + ' · ' + L.title;
+  $('#pSub').textContent = L.text;
+  const ck = S.checks[l] || [];
+  $('#pList').innerHTML = PROTOCOLS[l].map((it,i)=>`<li class="${ck.includes(i)?'done':''}" data-i="${i}" tabindex="0" role="checkbox" aria-checked="${ck.includes(i)}"><span class="cb">✓</span><span class="t"><b>${it[0]}</b><span>${it[1]}</span></span></li>`).join('');
+  const n = ck.length, tot = PROTOCOLS[l].length;
+  $('#pCount').textContent = n+'/'+tot+' acciones'; $('#pBar').style.width = (n/tot*100)+'%';
+}
+$('#tabs').addEventListener('click', e=>{ const t = e.target.closest('.tab'); if (t) setProto(+t.dataset.p); });
+const toggleCheck = li => { const i = +li.dataset.i, arr = S.checks[S.proto] = S.checks[S.proto] || [];
+  const k = arr.indexOf(i); k>=0 ? arr.splice(k,1) : arr.push(i); persist(); setProto(S.proto); };
+$('#pList').addEventListener('click', e=>{ const li = e.target.closest('li'); if (li) toggleCheck(li); });
+$('#pList').addEventListener('keydown', e=>{ if ((e.key===' '||e.key==='Enter') && e.target.matches('li')) { e.preventDefault(); toggleCheck(e.target); } });
+$('#pReset').addEventListener('click', ()=>{ S.checks[S.proto] = []; persist(); setProto(S.proto); });
+
+/* ---------------- Bitácora ---------------- */
+function addLog(l, origin){
+  S.log.unshift({t:Date.now(), l, z:S.zone, o:origin||'—'}); S.log = S.log.slice(0,200); persist(); renderLog();
+}
+function renderLog(){
+  $('#logEmpty').style.display = S.log.length ? 'none' : 'block';
+  $('#logBody').innerHTML = S.log.map(e=>{ const z = ZONES.find(z=>z.id===e.z);
+    return `<tr><td>${new Date(e.t).toLocaleString('es-PE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td><td><span class="tag" style="background:${LEVELS[e.l].color}">${LEVELS[e.l].name}</span></td><td>${z?z.short:e.z}</td><td style="color:var(--muted-d)">${e.o}</td></tr>`; }).join('');
+}
+$('#logClear').addEventListener('click', ()=>{ if (S.log.length && confirm('¿Borrar todos los eventos de la bitácora?')) { S.log = []; persist(); renderLog(); } });
+$('#logCsv').addEventListener('click', ()=>{
+  const rows = [['fecha','nivel','zona','origen']].concat(S.log.map(e=>[new Date(e.t).toLocaleString('es-PE'), LEVELS[e.l].name, (ZONES.find(z=>z.id===e.z)||{}).name||e.z, e.o]));
+  const csv = '﻿' + rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = 'bitacora-alerta-negocio.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+
+/* ---------------- Ajustes ---------------- */
+function loadCfg(){
+  $('#cName').value = S.biz; $('#cContact').value = S.contact; $('#cTel').value = S.tel;
+  $('#tMid').value = S.thMid; $('#tHigh').value = S.thHigh; $('#tDoor').value = S.thDoor;
+  $('#ownName').textContent = S.contact || 'Contacto del negocio';
+  $('#ownTel').textContent = S.tel || 'Configúralo en Ajustes';
+  $('#ownContact').href = S.tel ? 'tel:'+S.tel.replace(/\s/g,'') : '#bitacora';
+  $('#devId').textContent = (S.biz ? S.biz.slice(0,22)+' · ' : 'AN-TRU-001 · ') + '200×250 mm';
+}
+$('#cSave').addEventListener('click', ()=>{
+  const mid = parseFloat($('#tMid').value), high = parseFloat($('#tHigh').value), door = parseFloat($('#tDoor').value);
+  if (!(mid>0 && high>mid)) { toast('El umbral alto debe ser mayor que el medio'); return; }
+  S.biz = $('#cName').value.trim(); S.contact = $('#cContact').value.trim(); S.tel = $('#cTel').value.trim();
+  S.thMid = mid; S.thHigh = high; S.thDoor = door>0 ? door : 15;
+  if (cZone.value !== S.zone) setZone(cZone.value);
+  persist(); loadCfg(); if (S.auto) setLevel(levelFrom(W[S.zone]), 'Cambio de umbrales'); paintDash(); renderLCD();
+  toast('Ajustes guardados');
+});
+$('#cTest').addEventListener('click', ()=>{ Audio.ensure(); Audio.beepMid(); setTimeout(()=>Audio.siren(), 700); });
+
+/* ---------------- Utilidades UI ---------------- */
+let tt; function toast(msg){ $('#toastTxt').textContent = msg; $('#toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>$('#toast').classList.remove('show'), 2800); }
+$('#burger').addEventListener('click', ()=>$('#menu').classList.toggle('open'));
+$$('#menu a').forEach(a=>a.addEventListener('click', ()=>$('#menu').classList.remove('open')));
+const clock = () => $('#clock').textContent = new Date().toLocaleString('es-PE',{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const secs = $$('main section');
+const spy = () => { let cur = secs[0].id; secs.forEach(s=>{ if (s.getBoundingClientRect().top < 120) cur = s.id; });
+  $$('#menu a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+cur)); };
+window.addEventListener('scroll', spy, {passive:true});
+$$('.donut').forEach(d=>{ const p = +d.dataset.v/12*100, c = d.dataset.c || '#0284C7'; d.style.background = `conic-gradient(${c} ${p}%, #E2E8F0 0)`; });
+
+/* ---------------- Inicio ---------------- */
+S.auto = false; for (let i=0;i<40;i++) stepWeather(); S.auto = true;
+loadCfg(); renderLog();
+setLevel(levelFrom(W[S.zone]), 'Inicio');
+setZone(S.zone);
+clock(); setInterval(clock, 1000);
+setInterval(stepWeather, 3000);
+})();
+</script>
+</body>
+</html>
